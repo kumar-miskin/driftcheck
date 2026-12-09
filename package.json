@@ -1,0 +1,12 @@
+{
+  "name": "driftcheck",
+  "version": "0.1.0",
+  "description": "Lint agent instruction files (AGENTS.md, CLAUDE.md) against the actual repo: dead paths, dead commands, risky size.",
+  "bin": { "driftcheck": "bin/driftcheck.js" },
+  "scripts": { "check": "node bin/driftcheck.js ." },
+  "keywords": ["agents-md", "claude-md", "ai-agents", "linter", "ci", "claude-code", "codex", "cursor"],
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "https://github.com/kumar-miskin/driftcheck" },
+  "files": ["bin"]
+}
