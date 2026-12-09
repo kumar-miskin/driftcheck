@@ -2,9 +2,9 @@
 
 Your AGENTS.md is drifting. driftcheck proves where.
 
-Agent instruction files (AGENTS.md, CLAUDE.md, .cursorrules) rot fast: files get moved, scripts get renamed, and the file keeps telling your agent to run things that no longer exist or edit paths that are gone. Worse, once the file grows past an agent's context budget, the tail is silently dropped.
+Agent instruction files (AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, .windsurfrules, .clinerules, .roorules) rot fast: files get moved, scripts get renamed, and the file keeps telling your agent to run things that no longer exist or edit paths that are gone. Worse, once the file grows past an agent's context budget, the tail is silently dropped.
 
-driftcheck lints instruction files against the actual repository:
+driftcheck lints instruction files against the actual repository (.clinerules / .roorules directories are checked file by file):
 
 - **dead-path** (error): paths and globs referenced in the file that don't exist anywhere in the repo
 - **unknown-command** (warning): shell commands in fenced blocks that don't match any package.json script, Makefile/justfile target, or detected tooling (npm, uv, cargo, go, deno, ...)
@@ -25,7 +25,7 @@ Exit code is 1 when any error-severity issue is found, 0 otherwise. `--json` for
 ## GitHub Action
 
 ```yaml
-- uses: kumar-miskin/driftcheck@v0.1.3
+- uses: kumar-miskin/driftcheck@v0.1.4
 ```
 
 Runs on every push and fails the build when your instruction files drift.

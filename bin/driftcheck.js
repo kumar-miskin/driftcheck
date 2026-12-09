@@ -4,9 +4,10 @@
 // against the actual repository: dead paths, dead commands, risky size.
 const fs = require('fs');
 const path = require('path');
-const VERSION = '0.1.2';
+const VERSION = '0.1.4';
 
-const BASENAMES = new Set(['AGENTS.md','CLAUDE.md','GEMINI.md','.cursorrules','.windsurfrules']);
+const BASENAMES = new Set(['AGENTS.md','CLAUDE.md','GEMINI.md','.cursorrules','.windsurfrules','.clinerules','.roorules']);
+const RULE_DIRS = new Set(['.clinerules', '.roorules']);
 const SKIP_DIRS = new Set(['node_modules','.git','.hg','.svn','dist','build','out','vendor','.next','.venv','venv','target','coverage','__pycache__']);
 const PATH_EXTS = new Set(('js mjs cjs ts tsx jsx mts cts py pyi rb go rs java kt kts swift c h cc cpp hpp cs php pl r jl lua sh bash zsh ps1 bat cmd md mdx markdown rst txt json jsonc yaml yml toml ini cfg conf xml html css scss sql graphql gql proto env example lock gradle svg png jpg pdf csv tsv ipynb').split(' '));
 const PATH_NAMES = new Set(['makefile','gnumakefile','dockerfile','justfile','rakefile','gemfile','pipfile','procfile','cmakelists.txt','license','readme','contributing','changelog']);
@@ -329,8 +330,11 @@ function findFiles(root) {
     let entries; try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
     for (const ent of entries) {
       const full = path.join(dir, ent.name);
-      if (ent.isDirectory()) { if (!SKIP_DIRS.has(ent.name)) walk(full); }
-      else if (ent.isFile() && BASENAMES.has(ent.name)) found.push(full);
+      if (ent.isDirectory()) {
+        if (!SKIP_DIRS.has(ent.name)) walk(full);
+      } else if (ent.isFile() &&
+        (BASENAMES.has(ent.name) ||
+          (ent.name.endsWith('.md') && RULE_DIRS.has(path.basename(dir))))) found.push(full);
     }
   };
   walk(root);
@@ -374,7 +378,7 @@ function main(argv) {
   if (stat.isDirectory()) { root = path.resolve(target); files = findFiles(root); }
   else { files = [path.resolve(target)]; root = path.dirname(path.resolve(target)); }
   if (files.length === 0) {
-    console.log('driftcheck: no AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules / .windsurfrules found under ' + root + ' - nothing to check, skipping');
+    console.log('driftcheck: no AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules / .windsurfrules / .clinerules / .roorules found under ' + root + ' - nothing to check, skipping');
     return 0;
   }
   const repo = makeRepo(root);
