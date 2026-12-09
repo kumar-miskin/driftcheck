@@ -4,7 +4,7 @@
 // against the actual repository: dead paths, dead commands, risky size.
 const fs = require('fs');
 const path = require('path');
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 const BASENAMES = new Set(['AGENTS.md','CLAUDE.md','GEMINI.md','.cursorrules','.windsurfrules']);
 const SKIP_DIRS = new Set(['node_modules','.git','.hg','.svn','dist','build','out','vendor','.next','.venv','venv','target','coverage','__pycache__']);
@@ -348,8 +348,8 @@ function main(argv) {
   if (stat.isDirectory()) { root = path.resolve(target); files = findFiles(root); }
   else { files = [path.resolve(target)]; root = path.dirname(path.resolve(target)); }
   if (files.length === 0) {
-    console.error('driftcheck: no AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules / .windsurfrules found under ' + root);
-    return 2;
+    console.log('driftcheck: no AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules / .windsurfrules found under ' + root + ' - nothing to check, skipping');
+    return 0;
   }
   const repo = makeRepo(root);
   const known = knownCommands(root);
