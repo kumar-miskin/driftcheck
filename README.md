@@ -25,7 +25,7 @@ Exit code is 1 when any error-severity issue is found, 0 otherwise. `--json` for
 ## GitHub Action
 
 ```yaml
-- uses: kumar-miskin/driftcheck@v1
+- uses: kumar-miskin/driftcheck@v0.1.1
 ```
 
 Runs on every push and fails the build when your instruction files drift.
