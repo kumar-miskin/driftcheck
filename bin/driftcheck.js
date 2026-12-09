@@ -4,7 +4,7 @@
 // against the actual repository: dead paths, dead commands, risky size.
 const fs = require('fs');
 const path = require('path');
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 
 const BASENAMES = new Set(['AGENTS.md','CLAUDE.md','GEMINI.md','.cursorrules','.windsurfrules']);
 const SKIP_DIRS = new Set(['node_modules','.git','.hg','.svn','dist','build','out','vendor','.next','.venv','venv','target','coverage','__pycache__']);
@@ -187,10 +187,30 @@ function knownCommands(root) {
 
 // ---------- checks ----------
 const OUTPUT_DIRS = new Set(['target','dist','build','out','.next','node_modules','coverage','.turbo','.output']);
+const STALE_MARK = /\b(deleted|removed|replaced|no longer|never re-add|dropped)\b/i;
+// Indented tree listings: a child path is resolved against the nearest
+// less-indented path above it (e.g. `src/HIR/` nested under `packages/x/`).
+function treeBases(md) {
+  const bases = new Map(); const stack = [];
+  md.split('\n').forEach((line, i) => {
+    const m = line.match(/^(\s*)(?:[-*]|\d+\.)\s+`([^`]+)`/);
+    if (!m) return;
+    const indent = m[1].length;
+    while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+    if (stack.length) bases.set(i + 1, [stack[stack.length - 1].resolved]);
+    const tok = cleanToken(m[2]);
+    if (looksLikePath(tok) && tok.indexOf('<') === -1 && tok.indexOf('*') === -1) {
+      const rel = tok.replace(/^\.\//, '').replace(/\/+$/, '');
+      stack.push({ indent, resolved: (stack.length ? stack[stack.length - 1].resolved.replace(/\/$/, '') + '/' : '') + rel });
+    }
+  });
+  return bases;
+}
 function checkPaths(md, blocks, filePath, fileDir, repo) {
   const issues = [];
   const masked = maskRanges(md, blocks.map(b => [b.start, b.end]));
   const mdLines = md.split('\n');
+  const bases = treeBases(md);
   const seen = new Set();
   const consider = (raw, idx, source) => {
     const tok = cleanToken(raw);
@@ -204,13 +224,19 @@ function checkPaths(md, blocks, filePath, fileDir, repo) {
     if (/^([a-z]{2,12}\/){2,}[a-z]{2,12}\/?$/.test(tok)) return;            // slash enumeration
     const rel = tok.replace(/^\.\//, '').replace(/\/+$/, '');
     if (OUTPUT_DIRS.has(rel.split('/')[0]) && tok.indexOf('*') === -1) return; // build output
-    if (seen.has(tok)) return; seen.add(tok);
+    if (seen.has(tok)) return;
+    const ln = lineOf(md, idx);
+    const srcLine = (mdLines[ln - 1] || '').toLowerCase();
+    if (STALE_MARK.test(srcLine)) return;                                    // marked deleted/removed/replaced
+    seen.add(tok);
     let ok;
     if (tok.indexOf('*') !== -1 || tok.indexOf('?') !== -1) ok = repo.globHasMatch(rel);
-    else ok = repo.existsFrom(fileDir, rel);
+    else {
+      ok = repo.existsFrom(fileDir, rel);
+      const extra = bases.get(ln);
+      if (!ok && extra) ok = extra.some(b => repo.existsFrom(fileDir, b.replace(/\/$/, '') + '/' + rel));
+    }
     if (!ok) {
-      const ln = lineOf(md, idx);
-      const srcLine = (mdLines[ln - 1] || '').toLowerCase();
       let severity = 'error';
       if (tok.indexOf('/') === -1) severity = 'warning';                     // bare filename
       if (/\b(do not|don't|never|avoid|instead of)\b/.test(srcLine)) severity = 'info'; // anti-example

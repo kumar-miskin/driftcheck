@@ -25,7 +25,7 @@ Exit code is 1 when any error-severity issue is found, 0 otherwise. `--json` for
 ## GitHub Action
 
 ```yaml
-- uses: kumar-miskin/driftcheck@v0.1.1
+- uses: kumar-miskin/driftcheck@v0.1.2
 ```
 
 Runs on every push and fails the build when your instruction files drift.
@@ -34,16 +34,15 @@ Runs on every push and fails the build when your instruction files drift.
 
 Calibrated on 20 large public repos with agent instruction files. Well-maintained ones (codex, svelte, uv, pydantic, cli) come out clean. The rest drift:
 
-- **modelcontextprotocol/servers**: AGENTS.md is 55 KB, over the truncation budget
+- **modelcontextprotocol/servers**: AGENTS.md is 55 KB, over the budget where agents start truncating, so the tail is silently dropped
 - **bun**: CLAUDE.md points at src/deps/, vendor/ and third_party/, none of which exist anymore
-- **react**: compiler/CLAUDE.md paths (src/HIR/, src/Inference/) only exist under packages/babel-plugin-react-compiler/
 - **langchain**: references partners/, standard-tests/ and a root Makefile that are all gone
 
 Paths resolve relative to the instruction file's own directory first, then the repo root. Monorepos are understood: scripts and targets are collected from every package.json, Makefile and justfile up to depth 3.
 
 ## What it skips on purpose
 
-Placeholders (`<tool>`), npm scopes and aliases (`@org/pkg`, `@/lib`), URLs, emails, git branch names, build-output dirs (dist, target, build), sibling checkouts (`../other-repo`), slash enumerations (`read/write/deny`), and anti-examples on lines that say "do not" / "avoid".
+Placeholders (`<tool>`), npm scopes and aliases (`@org/pkg`, `@/lib`), URLs, emails, git branch names, build-output dirs (dist, target, build), sibling checkouts (`../other-repo`), slash enumerations (`read/write/deny`), entries on lines that say they were deleted/removed/replaced, anti-examples on lines that say "do not" / "avoid", and indented tree listings resolved against their parent path.
 
 ---
 

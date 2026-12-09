@@ -14,12 +14,12 @@ jobs:
           printf '# Agents\n\nEdit `src/a.js` only.\n' > /tmp/clean/AGENTS.md
           printf '# Agents\n\nEdit `src/gone.js` and `lib/missing/`.\n' > /tmp/drift/AGENTS.md
       - name: Clean repo passes
-        uses: kumar-miskin/driftcheck@v0.1.1
+        uses: kumar-miskin/driftcheck@v0.1.2
         with:
           path: /tmp/clean
       - name: Drifted repo fails
         id: drift
-        uses: kumar-miskin/driftcheck@v0.1.1
+        uses: kumar-miskin/driftcheck@v0.1.2
         continue-on-error: true
         with:
           path: /tmp/drift

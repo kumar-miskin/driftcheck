@@ -1,6 +1,6 @@
 {
   "name": "driftcheck",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lint agent instruction files (AGENTS.md, CLAUDE.md) against the actual repo: dead paths, dead commands, risky size.",
   "bin": { "driftcheck": "bin/driftcheck.js" },
   "scripts": { "check": "node bin/driftcheck.js ." },
