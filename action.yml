@@ -1,5 +1,8 @@
 name: driftcheck
 description: Check agent instruction files (AGENTS.md, CLAUDE.md) against the repo. Fails on dead paths.
+branding:
+  icon: check-circle
+  color: blue
 inputs:
   path:
     description: Repo path to check
