@@ -1,0 +1,27 @@
+name: verify-action
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make a clean fixture and a drifted fixture
+        run: |
+          mkdir -p /tmp/clean/src /tmp/drift
+          echo ok > /tmp/clean/src/a.js
+          printf '# Agents\n\nEdit `src/a.js` only.\n' > /tmp/clean/AGENTS.md
+          printf '# Agents\n\nEdit `src/gone.js` and `lib/missing/`.\n' > /tmp/drift/AGENTS.md
+      - name: Clean repo passes
+        uses: kumar-miskin/driftcheck@v1
+        with:
+          path: /tmp/clean
+      - name: Drifted repo fails
+        id: drift
+        uses: kumar-miskin/driftcheck@v1
+        continue-on-error: true
+        with:
+          path: /tmp/drift
+      - name: Require the drifted run to have failed
+        run: test "${{ steps.drift.outcome }}" = "failure"
