@@ -34,7 +34,7 @@ Runs on every push and fails the build when your instruction files drift.
 
 Calibrated on 20 large public repos with agent instruction files. Well-maintained ones (codex, svelte, uv, pydantic, cli) come out clean. The rest drift:
 
-- **modelcontextprotocol/servers**: AGENTS.md is 55 KB (over the truncation budget) and references a missing .github/dependabot.yml
+- **modelcontextprotocol/servers**: AGENTS.md is 55 KB, over the truncation budget
 - **bun**: CLAUDE.md points at src/deps/, vendor/ and third_party/, none of which exist anymore
 - **react**: compiler/CLAUDE.md paths (src/HIR/, src/Inference/) only exist under packages/babel-plugin-react-compiler/
 - **langchain**: references partners/, standard-tests/ and a root Makefile that are all gone
